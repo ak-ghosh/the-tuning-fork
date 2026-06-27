@@ -1,0 +1,63 @@
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.errorBanner {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid var(--accent-sharp);
+  color: #fecaca;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.micBtn {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--primary);
+  color: #fff;
+  transition: opacity 150ms;
+}
+
+.micBtn:hover {
+  opacity: 0.92;
+}
+
+.listening {
+  background: var(--accent-sharp);
+}
+
+.clarityMeter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 110px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.clarityTrack {
+  height: 6px;
+  background: var(--surface-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.clarityFill {
+  height: 100%;
+  background: var(--accent-in-tune);
+  transition: width 100ms linear;
+}

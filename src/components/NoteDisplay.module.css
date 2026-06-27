@@ -1,0 +1,59 @@
+.display {
+  text-align: center;
+  --state-color: var(--accent-idle);
+}
+
+.inTune {
+  --state-color: var(--accent-in-tune);
+}
+
+.flat {
+  --state-color: var(--accent-flat);
+}
+
+.sharp {
+  --state-color: var(--accent-sharp);
+}
+
+.noteMain {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  line-height: 1;
+}
+
+.noteLetter {
+  font-size: 3.75rem;
+  font-weight: 700;
+  color: var(--state-color);
+}
+
+.noteOctave {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.noteMeta {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.frequencyReadout {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--state-color);
+  border: 1px solid var(--border);
+}

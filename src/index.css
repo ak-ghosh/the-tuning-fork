@@ -1,0 +1,26 @@
+:root {
+  --bg: #0f1115;
+  --surface: #181c24;
+  --surface-elevated: #222834;
+  --border: #2c3342;
+  --text: #f3f5f8;
+  --text-muted: #94a0b8;
+  --gauge-track: #2e3646;
+  --accent-idle: #64748b;
+  --accent-in-tune: #22c55e;
+  --accent-flat: #f59e0b;
+  --accent-sharp: #ef4444;
+  --primary: #3b82f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}

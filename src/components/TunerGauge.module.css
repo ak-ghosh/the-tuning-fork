@@ -1,0 +1,58 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  --state-color: var(--accent-idle);
+}
+
+.inTune {
+  --state-color: var(--accent-in-tune);
+}
+
+.flat {
+  --state-color: var(--accent-flat);
+}
+
+.sharp {
+  --state-color: var(--accent-sharp);
+}
+
+.svg {
+  width: 100%;
+  max-width: 300px;
+  overflow: visible;
+}
+
+.tickMark {
+  stroke: var(--text-muted);
+  opacity: 0.65;
+}
+
+.tickCenter {
+  stroke: var(--accent-in-tune);
+}
+
+.symbol {
+  fill: var(--text-muted);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.needle {
+  transition: transform 85ms ease-out;
+}
+
+.needle line {
+  stroke: var(--state-color);
+}
+
+.pivot {
+  fill: var(--text);
+}
+
+.readout {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--state-color);
+  margin-top: -0.25rem;
+}
