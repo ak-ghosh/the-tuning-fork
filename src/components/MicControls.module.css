@@ -4,13 +4,74 @@
   gap: 0.75rem;
 }
 
+.banner {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .errorBanner {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid var(--accent-sharp);
   color: #fecaca;
-  padding: 0.65rem 0.85rem;
-  border-radius: 10px;
-  font-size: 0.82rem;
+}
+
+.infoBanner {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid var(--primary);
+  color: #bfdbfe;
+}
+
+.retryBtn {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.micIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-idle);
+}
+
+.dotLive {
+  background: var(--accent-in-tune);
+  box-shadow: 0 0 8px var(--accent-in-tune);
+}
+
+.progressText {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.progressComplete {
+  color: var(--accent-in-tune);
 }
 
 .actionRow {
@@ -19,25 +80,22 @@
   gap: 1rem;
 }
 
-.micBtn {
+.resetBtn {
   flex: 1;
   padding: 0.8rem 1rem;
-  border: none;
+  border: 1px solid var(--border);
   border-radius: 12px;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  background: var(--primary);
-  color: #fff;
-  transition: opacity 150ms;
+  background: var(--surface-elevated);
+  color: var(--text);
+  transition: background 150ms, border-color 150ms;
 }
 
-.micBtn:hover {
-  opacity: 0.92;
-}
-
-.listening {
-  background: var(--accent-sharp);
+.resetBtn:hover {
+  border-color: var(--primary);
+  background: #283040;
 }
 
 .clarityMeter {

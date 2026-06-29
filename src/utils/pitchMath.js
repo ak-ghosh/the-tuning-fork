@@ -28,9 +28,6 @@ export function frequencyToNoteData(frequency, a4 = 440) {
   };
 }
 
-/**
- * Compares in logarithmic MIDI space so low and high strings are weighted equally.
- */
 export function findClosestString(frequency, strings, a4 = 440) {
   if (!frequency || !strings.length) return null;
 
@@ -47,6 +44,29 @@ export function findClosestString(frequency, strings, a4 = 440) {
   }
 
   return closest;
+}
+
+export function evaluatePitchAgainstString(
+  frequency,
+  targetString,
+  a4 = 440,
+  tolerance = 5
+) {
+  if (!frequency || !targetString) return null;
+
+  const detectedMidi = frequencyToMidi(frequency, a4);
+  const centsFromTarget = Math.round((detectedMidi - targetString.midi) * 100);
+  const detectedNote = frequencyToNoteData(frequency, a4);
+
+  return {
+    detectedNote: detectedNote.note,
+    detectedOctave: detectedNote.octave,
+    frequency,
+    targetString,
+    targetFrequency: midiToFrequency(targetString.midi, a4),
+    cents: centsFromTarget,
+    status: getTuningStatus(centsFromTarget, tolerance),
+  };
 }
 
 export function getMedian(values) {

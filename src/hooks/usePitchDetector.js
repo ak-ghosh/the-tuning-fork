@@ -16,9 +16,8 @@ const DEFAULT_OPTIONS = {
 export function usePitchDetector(userOptions = {}) {
   const options = { ...DEFAULT_OPTIONS, ...userOptions };
 
-  const [isListening, setIsListening] = useState(false);
-  const [pitch, setPitch] = useState(null);
-  const [clarity, setClarity] = useState(0);
+  const [micStatus, setMicStatus] = useState("starting"); // starting | listening | suspended | error
+  const [reading, setReading] = useState({ pitch: null, clarity: 0, timestamp: 0 });
   const [error, setError] = useState(null);
 
   const audioCtxRef = useRef(null);
@@ -27,9 +26,10 @@ export function usePitchDetector(userOptions = {}) {
   const recentPitchesRef = useRef([]);
   const lastValidTimeRef = useRef(0);
   const lastUiCommitRef = useRef(0);
-  const isMountedRef = useRef(true);
+  const mutedUntilRef = useRef(0);
+  const runIdRef = useRef(0);
 
-  const stop = useCallback(() => {
+  const cleanup = useCallback(() => {
     if (rafIdRef.current) {
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
@@ -46,16 +46,22 @@ export function usePitchDetector(userOptions = {}) {
     }
 
     recentPitchesRef.current = [];
-    setIsListening(false);
-    setPitch(null);
-    setClarity(0);
   }, []);
 
-  const start = useCallback(async () => {
+  const muteFor = useCallback((durationMs) => {
+    mutedUntilRef.current = performance.now() + durationMs;
+    recentPitchesRef.current = [];
+    setReading({ pitch: null, clarity: 0, timestamp: performance.now() });
+  }, []);
+
+  const initMic = useCallback(async () => {
+    const currentRunId = ++runIdRef.current;
+    cleanup();
     setError(null);
-    stop();
+    setMicStatus("starting");
 
     if (!navigator.mediaDevices?.getUserMedia) {
+      setMicStatus("error");
       setError("Microphone access requires a modern browser over HTTPS or localhost.");
       return;
     }
@@ -69,20 +75,16 @@ export function usePitchDetector(userOptions = {}) {
         },
       });
 
-      if (!isMountedRef.current) {
+      // Guard against StrictMode remounts or rapid retries
+      if (runIdRef.current !== currentRunId) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const audioCtx = new AudioCtx();
-      if (audioCtx.state === "suspended") {
-        await audioCtx.resume();
-      }
 
       const source = audioCtx.createMediaStreamSource(stream);
-
-      // Trim high-frequency pick scratch and room hiss before pitch detection
       const lowPass = audioCtx.createBiquadFilter();
       lowPass.type = "lowpass";
       lowPass.frequency.value = options.maxFreq;
@@ -99,21 +101,41 @@ export function usePitchDetector(userOptions = {}) {
 
       audioCtxRef.current = audioCtx;
       streamRef.current = stream;
-      setIsListening(true);
+
+      if (audioCtx.state === "suspended") {
+        setMicStatus("suspended");
+        const resumeOnGesture = async () => {
+          if (audioCtxRef.current?.state === "suspended") {
+            await audioCtxRef.current.resume();
+            setMicStatus("listening");
+          }
+        };
+        window.addEventListener("pointerdown", resumeOnGesture, { once: true });
+        window.addEventListener("keydown", resumeOnGesture, { once: true });
+      } else {
+        setMicStatus("listening");
+      }
 
       const detectLoop = (timestamp) => {
+        if (runIdRef.current !== currentRunId) return;
+
+        if (timestamp < mutedUntilRef.current || audioCtx.state !== "running") {
+          rafIdRef.current = requestAnimationFrame(detectLoop);
+          return;
+        }
+
         analyser.getFloatTimeDomainData(inputBuffer);
         const [rawPitch, rawClarity] = detector.findPitch(
           inputBuffer,
           audioCtx.sampleRate
         );
 
-        const isValidReading =
+        const isValid =
           rawClarity >= options.minClarity &&
           rawPitch >= options.minFreq &&
           rawPitch <= options.maxFreq;
 
-        if (isValidReading) {
+        if (isValid) {
           lastValidTimeRef.current = timestamp;
           recentPitchesRef.current.push(rawPitch);
           if (recentPitchesRef.current.length > options.smoothingWindow) {
@@ -125,12 +147,14 @@ export function usePitchDetector(userOptions = {}) {
           recentPitchesRef.current = [];
         }
 
-        // Throttle React state updates (~25 fps) while CSS transitions smooth motion
         if (timestamp - lastUiCommitRef.current >= options.uiUpdateIntervalMs) {
           lastUiCommitRef.current = timestamp;
           const smoothed = getMedian(recentPitchesRef.current);
-          setPitch(smoothed);
-          setClarity(smoothed ? rawClarity : 0);
+          setReading({
+            pitch: smoothed,
+            clarity: smoothed ? rawClarity : 0,
+            timestamp,
+          });
         }
 
         rafIdRef.current = requestAnimationFrame(detectLoop);
@@ -138,14 +162,17 @@ export function usePitchDetector(userOptions = {}) {
 
       rafIdRef.current = requestAnimationFrame(detectLoop);
     } catch (err) {
-      stop();
+      if (runIdRef.current !== currentRunId) return;
+      cleanup();
+      setMicStatus("error");
       setError(
         err.name === "NotAllowedError"
-          ? "Microphone permission was denied. Allow mic access in your browser settings."
+          ? "Microphone permission was denied. Allow mic access and retry."
           : `Could not access microphone: ${err.message}`
       );
     }
   }, [
+    cleanup,
     options.fftSize,
     options.maxFreq,
     options.minClarity,
@@ -154,16 +181,15 @@ export function usePitchDetector(userOptions = {}) {
     options.silenceTimeoutMs,
     options.smoothingWindow,
     options.uiUpdateIntervalMs,
-    stop,
   ]);
 
   useEffect(() => {
-    isMountedRef.current = true;
+    initMic();
     return () => {
-      isMountedRef.current = false;
-      stop();
+      runIdRef.current += 1;
+      cleanup();
     };
-  }, [stop]);
+  }, [initMic, cleanup]);
 
-  return { isListening, pitch, clarity, error, start, stop };
+  return { micStatus, reading, error, retry: initMic, muteFor };
 }

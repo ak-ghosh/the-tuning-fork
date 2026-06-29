@@ -15,6 +15,12 @@
   --state-color: var(--accent-sharp);
 }
 
+.targetLabel {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
 .noteMain {
   display: inline-flex;
   align-items: baseline;
@@ -23,13 +29,13 @@
 }
 
 .noteLetter {
-  font-size: 3.75rem;
+  font-size: 3.5rem;
   font-weight: 700;
   color: var(--state-color);
 }
 
 .noteOctave {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -56,4 +62,25 @@
   background: var(--surface-elevated);
   color: var(--state-color);
   border: 1px solid var(--border);
+}
+
+.confirmTrack {
+  width: 140px;
+  height: 4px;
+  margin: 0.6rem auto 0;
+  background: var(--surface-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.confirmTrackVisible {
+  opacity: 1;
+}
+
+.confirmFill {
+  height: 100%;
+  background: var(--accent-in-tune);
+  transition: width 50ms linear;
 }

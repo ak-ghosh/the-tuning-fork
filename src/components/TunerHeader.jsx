@@ -6,10 +6,34 @@ export function TunerHeader({
   onSelectTuning,
   a4Freq,
   onChangeA4,
+  autoMode,
+  onToggleAutoMode,
 }) {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>Chromatic Tuner</h1>
+      <div className={styles.topRow}>
+        <h1 className={styles.title}>Guitar Tuner</h1>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={autoMode}
+          className={styles.autoToggle}
+          onClick={onToggleAutoMode}
+        >
+          <span>Auto Mode</span>
+          <span
+            className={[
+              styles.switchTrack,
+              autoMode && styles.switchTrackOn,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            <span className={styles.switchThumb} />
+          </span>
+        </button>
+      </div>
 
       <div className={styles.controls}>
         <label className={styles.controlGroup}>

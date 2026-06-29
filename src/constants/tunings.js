@@ -50,3 +50,4 @@ export const TUNINGS = {
 };
 
 export const IN_TUNE_CENTS_TOLERANCE = 5;
+export const CONFIRM_HOLD_MS = 650;

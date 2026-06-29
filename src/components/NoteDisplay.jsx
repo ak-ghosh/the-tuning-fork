@@ -1,12 +1,5 @@
-import { getTuningStatus } from "../utils/pitchMath";
+import { midiToFrequency } from "../utils/pitchMath";
 import styles from "./NoteDisplay.module.css";
-
-const STATUS_LABELS = {
-  idle: "Pluck a string",
-  "in-tune": "In Tune",
-  flat: "Too Flat — Tune Up",
-  sharp: "Too Sharp — Tune Down",
-};
 
 const STATUS_CLASS = {
   idle: "",
@@ -15,28 +8,83 @@ const STATUS_CLASS = {
   sharp: styles.sharp,
 };
 
-export function NoteDisplay({ noteData, tolerance = 5 }) {
-  const status = getTuningStatus(noteData?.cents ?? null, tolerance);
+export function NoteDisplay({
+  evaluation,
+  activeString,
+  a4Freq,
+  autoMode,
+  isTuned,
+  confirmProgress,
+}) {
+  const status = evaluation?.status ?? (isTuned ? "in-tune" : "idle");
+
+  let badgeText = "Pluck a string";
+  if (!autoMode && !activeString) {
+    badgeText = "Pick a string below";
+  } else if (isTuned && (!evaluation || evaluation.status === "in-tune")) {
+    badgeText = "Tuned ✓";
+  } else if (evaluation?.status === "in-tune") {
+    badgeText = "Hold steady…";
+  } else if (evaluation?.status === "flat") {
+    badgeText = "Too Flat — Tune Up";
+  } else if (evaluation?.status === "sharp") {
+    badgeText = "Too Sharp — Tune Down";
+  } else if (!autoMode && activeString) {
+    badgeText = `Pluck string #${activeString.number} (${activeString.label})`;
+  }
+
+  const targetHz = activeString
+    ? midiToFrequency(activeString.midi, a4Freq).toFixed(1)
+    : null;
 
   return (
     <section
-      className={[styles.display, STATUS_CLASS[status]].filter(Boolean).join(" ")}
+      className={[styles.display, STATUS_CLASS[status]]
+        .filter(Boolean)
+        .join(" ")}
       aria-live="polite"
     >
+      <div className={styles.targetLabel}>
+        {activeString
+          ? `Target: String #${activeString.number} · ${activeString.label} (${targetHz} Hz)`
+          : autoMode
+            ? "Auto-detecting closest string"
+            : "Manual mode — select a string"}
+      </div>
+
       <div className={styles.noteMain}>
         <span className={styles.noteLetter}>
-          {noteData ? noteData.note : "—"}
+          {evaluation ? evaluation.detectedNote : activeString ? activeString.label.replace(/\d+$/, "") : "—"}
         </span>
-        {noteData && (
-          <span className={styles.noteOctave}>{noteData.octave}</span>
-        )}
+        <span className={styles.noteOctave}>
+          {evaluation
+            ? evaluation.detectedOctave
+            : activeString
+              ? activeString.label.match(/\d+$/)?.[0]
+              : ""}
+        </span>
       </div>
 
       <div className={styles.noteMeta}>
         <span className={styles.frequencyReadout}>
-          {noteData ? `${noteData.frequency.toFixed(1)} Hz` : "0.0 Hz"}
+          {evaluation ? `${evaluation.frequency.toFixed(1)} Hz` : "0.0 Hz"}
         </span>
-        <span className={styles.statusBadge}>{STATUS_LABELS[status]}</span>
+        <span className={styles.statusBadge}>{badgeText}</span>
+      </div>
+
+      <div
+        className={[
+          styles.confirmTrack,
+          confirmProgress > 0 && styles.confirmTrackVisible,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        aria-hidden={confirmProgress === 0}
+      >
+        <div
+          className={styles.confirmFill}
+          style={{ width: `${Math.round(confirmProgress * 100)}%` }}
+        />
       </div>
     </section>
   );

@@ -1,43 +1,70 @@
-import { midiToFrequency, getTuningStatus } from "../utils/pitchMath";
-import { playReferenceTone } from "../utils/tonePlayer";
+import { midiToFrequency } from "../utils/pitchMath";
 import styles from "./StringSelector.module.css";
 
 export function StringSelector({
   strings,
   a4Freq,
+  autoMode,
   activeStringNumber,
-  detectedCents,
-  tolerance = 5,
+  selectedStringNumber,
+  tunedStrings,
+  onSelectString,
+  onPlayTone,
 }) {
-  const status = getTuningStatus(detectedCents, tolerance);
-
   return (
-    <section aria-label="Reference strings">
-      <p className={styles.hint}>Click any string to hear its reference tone</p>
+    <section aria-label="Guitar strings">
+      <p className={styles.hint}>
+        {autoMode
+          ? "Pluck any string — closest match is judged automatically"
+          : "Select a string to tune it until marked ✓"}
+      </p>
+
       <div className={styles.grid}>
         {strings.map((string) => {
           const freq = midiToFrequency(string.midi, a4Freq);
+          const isTuned = tunedStrings.has(string.number);
           const isActive = activeStringNumber === string.number;
-          const isInTune = isActive && status === "in-tune";
+          const isSelected = !autoMode && selectedStringNumber === string.number;
 
           return (
-            <button
-              key={string.number}
-              type="button"
-              className={[
-                styles.button,
-                isActive && styles.active,
-                isInTune && styles.inTune,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => playReferenceTone(freq)}
-              title={`Play string ${string.number} (${string.label}, ${freq.toFixed(1)} Hz)`}
-            >
-              <span className={styles.stringNum}>#{string.number}</span>
-              <span className={styles.stringNote}>{string.label}</span>
-              <span className={styles.stringHz}>{freq.toFixed(0)} Hz</span>
-            </button>
+            <div key={string.number} className={styles.slot}>
+              <button
+                type="button"
+                className={[
+                  styles.button,
+                  autoMode && styles.autoReadonly,
+                  isActive && !isTuned && styles.active,
+                  isSelected && styles.selected,
+                  isTuned && styles.tuned,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => {
+                  if (!autoMode) onSelectString(string.number);
+                }}
+                aria-pressed={isSelected}
+                aria-label={`String ${string.number} ${string.label}${isTuned ? ", tuned" : ""}`}
+              >
+                {isTuned && (
+                  <span className={styles.tickBadge} aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+                <span className={styles.stringNum}>#{string.number}</span>
+                <span className={styles.stringNote}>{string.label}</span>
+                <span className={styles.stringHz}>{freq.toFixed(0)} Hz</span>
+              </button>
+
+              <button
+                type="button"
+                className={styles.toneBtn}
+                onClick={() => onPlayTone(freq)}
+                title={`Play ${string.label} reference tone (${freq.toFixed(1)} Hz)`}
+                aria-label={`Play ${string.label} reference tone`}
+              >
+                ♪
+              </button>
+            </div>
           );
         })}
       </div>
